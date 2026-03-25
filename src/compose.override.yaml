@@ -1,0 +1,6 @@
+services:
+###> symfony/routing ###
+  nginx:
+    ports:
+      - "${NGINX_PORT:-27000}:80"
+###< symfony/routing ###

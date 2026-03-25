@@ -1,0 +1,195 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Статистика - {{ link.shortCode }}{% endblock %}
+
+{% block body %}
+<div class="max-w-5xl mx-auto">
+    <div class="mb-8">
+        <a href="{{ path('app_home') }}" class="inline-flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-medium transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Назад к списку
+        </a>
+    </div>
+
+    <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-10 mb-8 border border-white/50">
+        <div class="flex items-center gap-6 mb-8">
+            <div class="w-20 h-20 bg-gradient-to-br from-indigo-400 to-purple-600 rounded-2xl flex items-center justify-center text-4xl shadow-xl shadow-indigo-500/30">
+                🔗
+            </div>
+            <div>
+                <h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent mb-2">{{ link.shortCode }}</h1>
+                <p class="text-gray-500 text-lg">Создана {{ link.createdAt|date('d.m.Y в H:i') }}</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200">
+                <div class="text-sm text-gray-500 mb-2 font-medium">Оригинальная ссылка</div>
+                <a href="{{ link.originalUrl }}" target="_blank" class="text-indigo-600 hover:text-indigo-800 font-medium break-all hover:underline transition-colors">
+                    {{ link.originalUrl }}
+                </a>
+            </div>
+            <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 border border-gray-200">
+                <div class="text-sm text-gray-500 mb-2 font-medium">Короткая ссылка</div>
+                <a href="{{ path('app_redirect', {'shortCode': link.shortCode}) }}" target="_blank" class="text-green-600 hover:text-green-800 font-medium break-all hover:underline transition-colors">
+                    {{ app.request.schemeAndHttpHost }}/{{ link.shortCode }}
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center p-8 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-2xl text-white shadow-xl shadow-indigo-500/30 hover:scale-105 transition-transform">
+                <div class="text-5xl font-bold mb-2">{{ link.clicks }}</div>
+                <div class="text-indigo-100 font-medium">Всего переходов</div>
+            </div>
+            <div class="text-center p-8 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl text-white shadow-xl shadow-green-500/30 hover:scale-105 transition-transform">
+                <div class="text-5xl font-bold mb-2">{{ link.clickStats|length }}</div>
+                <div class="text-green-100 font-medium">Записей в статистике</div>
+            </div>
+            <div class="text-center p-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl text-white shadow-xl shadow-purple-500/30 hover:scale-105 transition-transform">
+                <div class="text-5xl font-bold mb-2">{{ link.createdAt|date('d') }}</div>
+                <div class="text-purple-100 font-medium">{{ link.createdAt|date('F Y') }}</div>
+            </div>
+        </div>
+    </div>
+
+    {# QR Code #}
+    <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-10 mb-8 border border-white/50">
+        <h2 class="text-2xl font-bold text-gray-800 mb-8 flex items-center gap-3">
+            <span class="w-10 h-10 bg-gradient-to-br from-purple-400 to-pink-500 rounded-xl flex items-center justify-center shadow-md">
+                <span class="text-white text-lg">📱</span>
+            </span>
+            QR-код
+        </h2>
+        <div class="flex flex-col md:flex-row items-center gap-10">
+            <img src="{{ path('app_qr', {'shortCode': link.shortCode}) }}" alt="QR Code" class="w-56 h-56 border-4 border-gray-100 rounded-2xl shadow-xl hover:scale-105 transition-transform duration-300">
+            <div class="flex-1">
+                <p class="text-gray-600 text-lg mb-6 leading-relaxed">Отсканируйте QR-код для быстрого доступа к ссылке</p>
+                <a href="{{ path('app_qr', {'shortCode': link.shortCode}) }}" download="qr-{{ link.shortCode }}.png" class="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white rounded-xl hover:shadow-xl hover:scale-105 transition-all duration-300 shadow-lg shadow-indigo-500/30 font-semibold">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Скачать QR-код
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# График #}
+    <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-10 border border-white/50">
+        <h2 class="text-2xl font-bold text-gray-800 mb-8 flex items-center gap-3">
+            <span class="w-10 h-10 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center shadow-md">
+                <span class="text-white text-lg">📈</span>
+            </span>
+            Статистика по дням (7 дней)
+        </h2>
+        <div class="bg-white rounded-2xl p-6 shadow-inner">
+            <canvas id="clicksChart" height="120"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('clicksChart').getContext('2d');
+    const clicksData = {{ clicksByDate|json_encode|raw }};
+    
+    const labels = clicksData.map(item => {
+        const date = new Date(item.date);
+        return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    });
+    
+    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(99, 102, 241, 0.4)');
+    gradient.addColorStop(1, 'rgba(99, 102, 241, 0.05)');
+    
+    const data = {
+        labels: labels,
+        datasets: [{
+            label: 'Переходы',
+            data: clicksData.map(item => item.clicks),
+            borderColor: 'rgb(99, 102, 241)',
+            backgroundColor: gradient,
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: 'rgb(99, 102, 241)',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            pointHoverBackgroundColor: 'rgb(99, 102, 241)',
+            pointHoverBorderColor: '#fff',
+            pointHoverBorderWidth: 3
+        }]
+    };
+
+    const config = {
+        type: 'line',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                    titleFont: { size: 14, weight: 'bold' },
+                    bodyFont: { size: 13 },
+                    padding: 12,
+                    cornerRadius: 12,
+                    displayColors: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1,
+                        font: { size: 12 }
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        font: { size: 12 }
+                    },
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    };
+
+    new Chart(ctx, config);
+</script>
+
+{# Фоновые декоративные элементы #}
+<div class="fixed top-20 left-10 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+<div class="fixed top-40 right-10 w-72 h-72 bg-indigo-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+<div class="fixed bottom-20 left-1/2 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+
+<style>
+@keyframes blob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -50px) scale(1.1); }
+    66% { transform: translate(-20px, 20px) scale(0.9); }
+}
+.animate-blob {
+    animation: blob 10s infinite;
+}
+.animation-delay-2000 {
+    animation-delay: 2s;
+}
+.animation-delay-4000 {
+    animation-delay: 4s;
+}
+</style>
+{% endblock %}

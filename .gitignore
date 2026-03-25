@@ -1,0 +1,18 @@
+# IDE
+.idea/
+
+# Qwen Code
+.qwen/
+
+# Symfony
+/public/bundles/
+.env.local
+.env.local.php
+.env.*.local
+.phpunit.cache/
+
+# Composer
+composer.phar
+
+# Dependencies
+/vendor/
