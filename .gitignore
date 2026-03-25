@@ -1,9 +1,6 @@
 # IDE
 .idea/
 
-# Qwen Code
-.qwen/
-
 # Symfony
 /public/bundles/
 .env.local
